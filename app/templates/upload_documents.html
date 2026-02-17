@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Upload Menu/Documents</h3>
+                </div>
+                <div class="card-body">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="files" class="form-label">Select PDF Files</label>
+                            <input type="file" class="form-control" id="files" name="files" multiple accept=".pdf"
+                                required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Upload & Ingest</button>
+                    </form>
+                    <div id="uploadStatus" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const statusDiv = document.getElementById('uploadStatus');
+
+        statusDiv.innerHTML = '<div class="alert alert-info">Uploading and processing...</div>';
+
+        try {
+            const response = await fetch('/upload-documents', {
+                method: 'POST',
+                body: formData
+            });
+
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (e) {
+                throw new Error(`Server returned non-JSON response: ${text.substring(0, 100)}...`);
+            }
+
+            if (response.ok) {
+                statusDiv.innerHTML = `<div class="alert alert-success">${result.message}</div>`;
+            } else {
+                statusDiv.innerHTML = `<div class="alert alert-danger">Upload failed: ${result.error || 'Unknown error'}</div>`;
+            }
+        } catch (err) {
+            statusDiv.innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section style="padding: 4rem 0; background: var(--bg-body); min-height: 90vh; display: flex; align-items: center; justify-content: center;">
+    <div style="max-width: 900px; width: 100%; margin: 0 auto; padding: 0 1rem;">
+        
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <h1 style="color: white; font-size: 2.5rem; margin-bottom: 0.5rem; font-family: var(--font-heading);">
+                <i class="fas fa-truck" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                Track Order #{{ order.id }}
+            </h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">Follow your order's journey to your doorstep</p>
+        </div>
+
+        <div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 2.5rem; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);">
+
+            <!-- Progress Tracker -->
+            <div style="margin-bottom: 3rem;">
+                <h3 style="color: white; margin-bottom: 2rem; text-align: center; font-size: 1.3rem;">Order Status</h3>
+                
+                <div style="display: flex; justify-content: space-between; position: relative; margin-bottom: 2rem;">
+                    <!-- Progress Calculation -->
+                    {% set progress_map = {'Placed': '20%', 'Confirmed': '40%', 'Preparing': '60%', 'Out for Delivery': '80%', 'Delivered': '100%'} %}
+                    {% set progress_width = progress_map.get(order.status, '0%') %}
+
+                    <!-- Background Line -->
+                    <div style="position: absolute; top: 20px; left: 0; width: 100%; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; z-index: 1;"></div>
+                    
+                    <!-- Progress Line -->
+                    <div style="position: absolute; top: 20px; left: 0; height: 4px; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 2px; z-index: 2; width: {{ progress_width }}; transition: width 0.8s ease; box-shadow: 0 0 10px rgba(255, 71, 87, 0.5);"></div>
+
+                    <!-- Steps -->
+                    {% set steps = ['Placed', 'Confirmed', 'Preparing', 'Out for Delivery', 'Delivered'] %}
+                    {% set current_index = steps.index(order.status) if order.status in steps else -1 %}
+
+                    {% for step in steps %}
+                    <div style="position: relative; z-index: 3; flex: 1; text-align: center;">
+                        <div style="width: 40px; height: 40px; background: {% if loop.index0 <= current_index %}linear-gradient(135deg, var(--primary), var(--accent)){% else %}rgba(255, 255, 255, 0.1){% endif %}; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; transition: all 0.3s ease; box-shadow: {% if loop.index0 <= current_index %}0 0 20px rgba(255, 71, 87, 0.4){% else %}none{% endif %}; border: 2px solid {% if loop.index0 <= current_index %}transparent{% else %}rgba(255, 255, 255, 0.2){% endif %};">
+                            {% if loop.index0 < current_index %}
+                                <i class="fas fa-check" style="font-size: 1.1rem;"></i>
+                            {% else %}
+                                <span style="font-weight: 600;">{{ loop.index }}</span>
+                            {% endif %}
+                        </div>
+                        <span style="font-size: 0.9rem; color: {% if loop.index0 <= current_index %}white{% else %}var(--text-muted){% endif %}; font-weight: {% if loop.index0 == current_index %}600{% else %}400{% endif %}; display: block;">{{ step }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Order Details -->
+            <div style="background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1.5rem;">
+                <h4 style="color: white; margin-bottom: 1.5rem; font-size: 1.3rem; text-align: center;">
+                    <i class="fas fa-receipt" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                    Order Details
+                </h4>
+                
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid rgba(255, 255, 255, 0.1);">
+                                <th style="text-align: left; padding: 1rem 0.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; text-transform: uppercase;">Item</th>
+                                <th style="text-align: center; padding: 1rem 0.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; text-transform: uppercase;">Qty</th>
+                                <th style="text-align: right; padding: 1rem 0.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; text-transform: uppercase;">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 1rem 0.5rem; color: white; font-weight: 500;">{{ item.menu_item.name }}</td>
+                                <td style="text-align: center; padding: 1rem 0.5rem; color: white;">{{ item.quantity }}</td>
+                                <td style="text-align: right; padding: 1rem 0.5rem; color: white; font-weight: 500;">${{ "%.2f"|format(item.price_at_time * item.quantity) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="border-top: 2px solid rgba(255, 255, 255, 0.1);">
+                                <td colspan="2" style="text-align: right; padding: 1.5rem 0.5rem; font-weight: 600; color: white; font-size: 1.1rem;">Total:</td>
+                                <td style="text-align: right; padding: 1.5rem 0.5rem; font-weight: 700; color: var(--primary); font-size: 1.2rem;">${{ "%.2f"|format(order.total_price) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="{{ url_for('customer.index') }}" 
+                   style="display: inline-flex; align-items: center; justify-content: center; padding: 1rem 2rem; background: transparent; color: white; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 1rem; transition: all 0.3s ease; border: 2px solid rgba(255, 255, 255, 0.2);">
+                    <i class="fas fa-home" style="margin-right: 0.5rem;"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+@media (max-width: 768px) {
+    .step span {
+        font-size: 0.8rem !important;
+    }
+    
+    table {
+        font-size: 0.9rem;
+    }
+}
+
+a[href*="index"]:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

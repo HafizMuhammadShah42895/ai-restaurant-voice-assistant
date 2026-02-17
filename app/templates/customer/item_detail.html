@@ -1,0 +1,144 @@
+{% extends "base_customer.html" %}
+
+{% block content %}
+<section style="padding: 4rem 0; background: var(--bg-body);">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 2rem;">
+        
+        <!-- Back Button -->
+        <a href="{{ url_for('customer.menu') }}" style="display: inline-flex; align-items: center; color: var(--text-muted); text-decoration: none; margin-bottom: 2rem; transition: color 0.3s;">
+            <i class="fas fa-arrow-left" style="margin-right: 0.5rem;"></i> Back to Menu
+        </a>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2rem;">
+            
+            <!-- Image Gallery Section -->
+            <div>
+                <!-- Main Image -->
+                <div id="mainImageContainer" style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem; box-shadow: 0 8px 30px rgba(0,0,0,0.4);">
+                    {% if item.image_url %}
+                    <img id="mainImage" src="{{ url_for('static', filename='uploads/' + item.image_url) }}" alt="{{ item.name }}" style="width: 100%; height: 500px; object-fit: cover;">
+                    {% else %}
+                    <div style="width: 100%; height: 500px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: bold;">
+                        {{ item.name }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Thumbnail Gallery -->
+                {% if item.image_url or item.images.count() > 0 %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 1rem;">
+                    {% if item.image_url %}
+                    <div class="thumbnail" onclick="changeImage('{{ url_for('static', filename='uploads/' + item.image_url) }}')" style="cursor: pointer; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s;">
+                        <img src="{{ url_for('static', filename='uploads/' + item.image_url) }}" alt="{{ item.name }}" style="width: 100%; height: 100px; object-fit: cover;">
+                    </div>
+                    {% endif %}
+                    
+                    {% for image in item.images %}
+                    <div class="thumbnail" onclick="changeImage('{{ url_for('static', filename='uploads/' + image.image_url) }}')" style="cursor: pointer; border-radius: 12px; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.1); box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s;">
+                        <img src="{{ url_for('static', filename='uploads/' + image.image_url) }}" alt="{{ item.name }}" style="width: 100%; height: 100px; object-fit: cover;">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Item Details Section -->
+            <div>
+                <div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2.5rem; box-shadow: 0 8px 30px rgba(0,0,0,0.4);">
+                    
+                    <!-- Category Badge -->
+                    <span style="background: rgba(255, 71, 87, 0.2); color: var(--primary); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; font-weight: 600; display: inline-block; margin-bottom: 1rem;">
+                        {{ item.category }}
+                    </span>
+
+                    <!-- Item Name -->
+                    <h1 style="color: white; font-size: 2.5rem; margin: 0 0 1rem 0; font-weight: 700;">{{ item.name }}</h1>
+
+                    <!-- Price -->
+                    <div style="margin-bottom: 2rem;">
+                        <span style="color: var(--accent); font-size: 2rem; font-weight: 700;">${{ "%.2f"|format(item.price) }}</span>
+                    </div>
+
+                    <!-- Description -->
+                    <div style="margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <h3 style="color: white; font-size: 1.2rem; margin-bottom: 1rem;">Description</h3>
+                        <p style="color: var(--text-muted); line-height: 1.8; font-size: 1rem;">
+                            {{ item.description or 'A delicious and carefully prepared dish made with the finest ingredients.' }}
+                        </p>
+                    </div>
+
+                    <!-- Availability Status -->
+                    <div style="margin-bottom: 2rem;">
+                        {% if item.is_available %}
+                        <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--success);">
+                            <i class="fas fa-check-circle" style="font-size: 1.2rem;"></i>
+                            <span style="font-weight: 600; font-size: 1rem;">Available Now</span>
+                        </div>
+                        {% else %}
+                        <div style="display: flex; align-items: center; gap: 0.5rem; color: #ff6b6b;">
+                            <i class="fas fa-times-circle" style="font-size: 1.2rem;"></i>
+                            <span style="font-weight: 600; font-size: 1rem;">Currently Unavailable</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Add to Cart Button -->
+                    {% if item.is_available %}
+                    <a href="{{ url_for('customer.add_to_cart', item_id=item.id) }}" 
+                       style="display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 1.2rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; text-decoration: none; border-radius: 12px; font-weight: 700; font-size: 1.1rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(255, 71, 87, 0.4);">
+                        <i class="fas fa-shopping-cart" style="margin-right: 0.8rem; font-size: 1.2rem;"></i> Add to Cart
+                    </a>
+                    {% else %}
+                    <button disabled style="display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 1.2rem; background: rgba(255, 255, 255, 0.1); color: var(--text-muted); border: none; border-radius: 12px; font-weight: 700; font-size: 1.1rem; cursor: not-allowed;">
+                        <i class="fas fa-ban" style="margin-right: 0.8rem;"></i> Currently Unavailable
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.thumbnail:hover {
+    border-color: var(--primary) !important;
+    transform: scale(1.05);
+}
+
+a[href*="add_to_cart"]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(255, 71, 87, 0.6) !important;
+}
+
+a[href*="menu"]:hover {
+    color: var(--primary) !important;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .container > div {
+        grid-template-columns: 1fr !important;
+        gap: 2rem !important;
+    }
+    
+    #mainImageContainer img, #mainImageContainer div {
+        height: 300px !important;
+    }
+}
+</style>
+
+<script>
+function changeImage(imageUrl) {
+    const mainImage = document.getElementById('mainImage');
+    if (mainImage) {
+        mainImage.src = imageUrl;
+        
+        // Update active thumbnail border
+        document.querySelectorAll('.thumbnail').forEach(thumb => {
+            thumb.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+        });
+        event.currentTarget.style.borderColor = 'var(--primary)';
+    }
+}
+</script>
+{% endblock %}

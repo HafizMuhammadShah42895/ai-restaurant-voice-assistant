@@ -1,0 +1,123 @@
+{% extends "base_admin.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h2 style="color: white; margin: 0; font-size: 1.8rem;">{{ title }}</h2>
+        <p style="color: var(--text-muted); margin: 0.5rem 0 0 0;">Add a new delicious item to your menu</p>
+    </div>
+    <a href="{{ url_for('admin.menu_list') }}" style="display: inline-flex; align-items: center; padding: 0.8rem 1.5rem; background: transparent; color: white; text-decoration: none; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease;">
+        <i class="fas fa-arrow-left" style="margin-right: 0.5rem;"></i> Back to List
+    </a>
+</div>
+
+<div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 2.5rem; max-width: 900px; margin: 0 auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);">
+    <form action="" method="post" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+
+        <!-- Item Name -->
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; color: white; font-weight: 600; margin-bottom: 0.8rem; font-size: 1rem;">
+                <i class="fas fa-utensils" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                {{ form.name.label.text }}
+            </label>
+            {{ form.name(class="form-control", style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 1rem; border-radius: 8px; font-size: 1rem;", placeholder="e.g., Grilled Chicken Sandwich") }}
+            {% for error in form.name.errors %}
+            <span style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: block;"><i class="fas fa-exclamation-circle"></i> {{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <!-- Description -->
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; color: white; font-weight: 600; margin-bottom: 0.8rem; font-size: 1rem;">
+                <i class="fas fa-align-left" style="color: var(--accent); margin-right: 0.5rem;"></i>
+                {{ form.description.label.text }}
+            </label>
+            {{ form.description(class="form-control", rows=4, style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 1rem; border-radius: 8px; font-size: 1rem; resize: vertical;", placeholder="Describe your delicious dish...") }}
+            {% for error in form.description.errors %}
+            <span style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: block;"><i class="fas fa-exclamation-circle"></i> {{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <!-- Price and Category -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            <div>
+                <label style="display: block; color: white; font-weight: 600; margin-bottom: 0.8rem; font-size: 1rem;">
+                    <i class="fas fa-dollar-sign" style="color: var(--success); margin-right: 0.5rem;"></i>
+                    {{ form.price.label.text }}
+                </label>
+                {{ form.price(class="form-control", style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 1rem; border-radius: 8px; font-size: 1rem;", placeholder="0.00") }}
+                {% for error in form.price.errors %}
+                <span style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: block;"><i class="fas fa-exclamation-circle"></i> {{ error }}</span>
+                {% endfor %}
+            </div>
+            <div>
+                <label style="display: block; color: white; font-weight: 600; margin-bottom: 0.8rem; font-size: 1rem;">
+                    <i class="fas fa-tags" style="color: var(--warning); margin-right: 0.5rem;"></i>
+                    {{ form.category.label.text }}
+                </label>
+                {{ form.category(class="form-control", style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 1rem; border-radius: 8px; font-size: 1rem; height: auto;") }}
+                {% for error in form.category.errors %}
+                <span style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: block;"><i class="fas fa-exclamation-circle"></i> {{ error }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Image Upload -->
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; color: white; font-weight: 600; margin-bottom: 0.8rem; font-size: 1rem;">
+                <i class="fas fa-image" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                {{ form.image.label.text }}
+            </label>
+            <div style="border: 2px dashed rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 2rem; text-align: center; background: rgba(0,0,0,0.2);">
+                {{ form.image(style="width: 100%; background: transparent; border: none; color: white; font-size: 1rem;") }}
+                <p style="color: var(--text-muted); margin: 1rem 0 0 0; font-size: 0.9rem;">
+                    <i class="fas fa-cloud-upload-alt"></i> Choose an appetizing photo of your dish
+                </p>
+            </div>
+            {% for error in form.image.errors %}
+            <span style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: block;"><i class="fas fa-exclamation-circle"></i> {{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <!-- Availability Toggle -->
+        <div style="margin-bottom: 3rem; padding: 1.5rem; background: rgba(0, 210, 211, 0.1); border: 1px solid rgba(0, 210, 211, 0.2); border-radius: 8px;">
+            <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer; color: white;">
+                {{ form.is_available(style="width: 24px; height: 24px; accent-color: var(--accent);") }}
+                <div>
+                    <span style="font-weight: 600; font-size: 1rem;">Available for ordering</span>
+                    <p style="color: var(--text-muted); margin: 0.3rem 0 0 0; font-size: 0.9rem;">Customers can order this item when checked</p>
+                </div>
+            </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+            <a href="{{ url_for('admin.menu_list') }}" style="display: inline-flex; align-items: center; padding: 1rem 2rem; background: transparent; color: white; text-decoration: none; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease;">
+                <i class="fas fa-times" style="margin-right: 0.5rem;"></i> Cancel
+            </a>
+            {{ form.submit(style="display: inline-flex; align-items: center; padding: 1rem 2rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem;") }}
+        </div>
+    </form>
+</div>
+
+<style>
+a[href*="menu_list"]:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    transform: translateY(-2px);
+}
+
+button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 71, 87, 0.4);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.2) !important;
+}
+</style>
+{% endblock %}

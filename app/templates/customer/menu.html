@@ -1,0 +1,159 @@
+{% extends "base_customer.html" %}
+
+{% block content %}
+<section style="padding: 4rem 0; background: var(--bg-body);">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <h1 style="color: white; font-size: 3rem; margin-bottom: 1rem;">Our Menu</h1>
+            <p style="color: var(--text-muted); font-size: 1.2rem;">Explore our wide range of delicious dishes.</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div style="margin-bottom: 3rem; text-align: center;">
+            <input type="text" id="menuSearch" placeholder="Search for dishes..." 
+                   style="width: 100%; max-width: 500px; padding: 1rem; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white; border-radius: 50px; font-size: 1rem;">
+        </div>
+
+        <!-- Menu Categories -->
+        {% set categories_order = ['Starter', 'Main Course', 'Dessert', 'Beverage'] %}
+        {% for category in categories_order %}
+            {% set category_items = items | selectattr('category', 'equalto', category) | list %}
+            {% if category_items %}
+            <div class="category-section" style="margin-bottom: 4rem;">
+                <h2 style="color: var(--primary); font-size: 2.5rem; text-align: center; margin-bottom: 2rem; text-shadow: 0 0 20px rgba(255, 71, 87, 0.3);">{{ category }}</h2>
+                
+                <div class="menu-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem;">
+                    {% for item in category_items %}
+                    <div class="menu-card" data-name="{{ item.name|lower }}" data-category="{{ item.category }}" 
+                         onclick="window.location.href='{{ url_for('customer.item_detail', id=item.id) }}'" 
+                         style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; overflow: hidden; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0,0,0,0.3); cursor: pointer;">
+                        
+                        <!-- Image Section -->
+                        <div style="height: 180px; overflow: hidden; position: relative; background: linear-gradient(45deg, var(--primary), var(--accent));">
+                            {% if item.image_url %}
+                            <img src="{{ url_for('static', filename='uploads/' + item.image_url) }}" alt="{{ item.name }}"
+                                 style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;">
+                            {% else %}
+                            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem; font-weight: bold; text-align: center; padding: 0.5rem;">
+                                {{ item.name }}
+                            </div>
+                            {% endif %}
+                            <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); color: white; padding: 0.3rem 0.6rem; border-radius: 15px; font-size: 0.7rem; font-weight: 600;">
+                                {{ item.category }}
+                            </div>
+                        </div>
+                        
+                        <!-- Content Section -->
+                        <div style="padding: 1rem;">
+                            <div style="margin-bottom: 0.8rem;">
+                                <a href="{{ url_for('customer.item_detail', id=item.id) }}" style="text-decoration: none;">
+                                    <h3 style="color: white; font-size: 1.1rem; margin: 0 0 0.5rem 0; transition: color 0.3s;">{{ item.name }}</h3>
+                                </a>
+                                <span style="color: var(--accent); font-weight: 700; font-size: 1.1rem;">${{ "%.2f"|format(item.price) }}</span>
+                            </div>
+                            
+                            <p style="color: var(--text-muted); margin-bottom: 1rem; line-height: 1.4; font-size: 0.85rem;">{{ (item.description or 'Delicious and fresh dish.')[:60] }}{% if (item.description or 'Delicious and fresh dish.')|length > 60 %}...{% endif %}</p>
+                            
+                            <a href="{{ url_for('customer.add_to_cart', item_id=item.id) }}" 
+                               onclick="event.stopPropagation();"
+                               style="display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 0.6rem; background: var(--primary); color: white; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem; transition: all 0.3s ease;">
+                                <i class="fas fa-plus" style="margin-right: 0.4rem;"></i> Add to Cart
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+
+        <div id="noResults" style="display: none; text-align: center; padding: 3rem; color: var(--text-muted);">
+            <h3>No dishes found matching your search.</h3>
+        </div>
+    </div>
+</section>
+
+<style>
+.menu-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 30px rgba(255, 71, 87, 0.2);
+    border-color: rgba(255, 71, 87, 0.3);
+}
+
+.menu-card:hover img {
+    transform: scale(1.05);
+}
+
+.menu-card a:hover {
+    background: var(--primary-dark) !important;
+    transform: translateY(-2px);
+}
+
+.menu-card h3:hover {
+    color: var(--primary) !important;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .menu-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+    }
+    
+    .menu-card {
+        margin: 0 auto;
+        max-width: 350px;
+    }
+    
+    .container {
+        padding: 0 1rem !important;
+    }
+}
+
+@media (max-width: 1024px) and (min-width: 769px) {
+    .menu-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+@media (max-width: 1200px) and (min-width: 1025px) {
+    .menu-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+}
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.getElementById('menuSearch');
+        const menuCards = document.querySelectorAll('.menu-card');
+        const categorySection = document.querySelectorAll('.category-section');
+        const noResults = document.getElementById('noResults');
+
+        searchInput.addEventListener('input', () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            let visibleCount = 0;
+
+            menuCards.forEach(card => {
+                const name = card.dataset.name;
+                const category = card.dataset.category.toLowerCase();
+                
+                if (name.includes(searchTerm) || category.includes(searchTerm)) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show/hide category sections based on visible items
+            categorySection.forEach(section => {
+                const visibleCards = section.querySelectorAll('.menu-card[style*="block"], .menu-card:not([style*="none"])');
+                section.style.display = visibleCards.length > 0 ? 'block' : 'none';
+            });
+
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        });
+    });
+</script>
+{% endblock %}

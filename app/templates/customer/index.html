@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Modern Hero Section -->
+<section class="hero" style="margin-top: -1px; padding-top: 0;">
+    <div class="container">
+        <div class="hero-content" style="text-align: center;">
+            <h1 style="text-align: center;">Experience Culinary Excellence</h1>
+            <p style="text-align: center;">Fresh ingredients, exquisite recipes, and unforgettable flavors delivered to your doorstep</p>
+            <div style="margin-top: var(--space-xl); text-align: center; display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
+                <a href="{{ url_for('customer.menu') }}" style="display: inline-flex; align-items: center; justify-content: center; padding: 1.2rem 3rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(255, 71, 87, 0.3);">
+                    <i class="fas fa-utensils" style="margin-right: 0.8rem; font-size: 1.3rem;"></i>
+                    View Full Menu
+                </a>
+                <a href="{{ url_for('voice.voice_assistant') }}" style="display: inline-flex; align-items: center; justify-content: center; padding: 1.2rem 3rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(255, 71, 87, 0.3);">
+                    <i class="fas fa-phone-alt" style="margin-right: 0.8rem; font-size: 1.3rem;"></i>
+                    Voice Assistant
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features / How It Works -->
+<section class="section bg-white">
+    <div class="container text-center">
+        <h2 class="mb-5">How It Works</h2>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+            <div class="feature-card animate-fade-in">
+                <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="fas fa-mouse-pointer"></i>
+                </div>
+                <h3>1. Choose Your Dish</h3>
+                <p class="text-muted">Browse our extensive menu and select your favorite meals.</p>
+            </div>
+            <div class="feature-card animate-fade-in" style="animation-delay: 0.2s;">
+                <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="fas fa-fire-alt"></i>
+                </div>
+                <h3>2. We Cook It Fresh</h3>
+                <p class="text-muted">Our expert chefs prepare your food with the finest ingredients.</p>
+            </div>
+            <div class="feature-card animate-fade-in" style="animation-delay: 0.4s;">
+                <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h3>3. Fast Delivery</h3>
+                <p class="text-muted">Hot and fresh food delivered right to your doorstep.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Categories -->
+<section class="section bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Our Categories</h2>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            {% for category in categories %}
+            <a href="{{ url_for('customer.menu', category=category) }}" class="category-card"
+                style="position: relative; height: 220px; border-radius: var(--radius-lg); overflow: hidden; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); transition: all 0.4s ease; box-shadow: var(--shadow-md);">
+                <div style="position: absolute; inset: 0; background: linear-gradient(45deg, rgba(0,0,0,0.2), rgba(255,255,255,0.1)); backdrop-filter: blur(2px);"></div>
+                <h3 style="position: relative; z-index: 2; font-size: 1.6rem; font-weight: 600; text-shadow: 0 2px 8px rgba(0,0,0,0.5);">{{ category }}</h3>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Menu Section -->
+<section class="section" id="menu">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2>Our Menu</h2>
+            <p style="color: var(--gray-600); max-width: 600px; margin: 0 auto;">Discover our carefully crafted dishes made with the finest ingredients</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <a href="{{ url_for('customer.menu') }}" style="display: inline-flex; align-items: center; justify-content: center; padding: 1.2rem 3rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(255, 71, 87, 0.3);">
+                <i class="fas fa-utensils" style="margin-right: 0.8rem; font-size: 1.3rem;"></i>
+                View Full Menu
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section bg-light">
+    <div class="container text-center">
+        <h2 class="mb-5">What Our Customers Say</h2>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <div class="testimonial-card p-4 bg-white"
+                style="border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+                <div style="color: var(--accent-color); margin-bottom: 1rem;"><i class="fas fa-star"></i><i
+                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                        class="fas fa-star"></i></div>
+                <p class="mb-3">"The best food I've had in a long time! The delivery was super fast and the packaging
+                    was great."</p>
+                <h5>- John Doe</h5>
+            </div>
+            <div class="testimonial-card p-4 bg-white"
+                style="border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+                <div style="color: var(--accent-color); margin-bottom: 1rem;"><i class="fas fa-star"></i><i
+                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                        class="fas fa-star"></i></div>
+                <p class="mb-3">"Absolutely delicious. The steak was cooked to perfection. Highly recommended!"</p>
+                <h5>- Jane Smith</h5>
+            </div>
+            <div class="testimonial-card p-4 bg-white"
+                style="border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+                <div style="color: var(--accent-color); margin-bottom: 1rem;"><i class="fas fa-star"></i><i
+                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                        class="fas fa-star"></i></div>
+                <p class="mb-3">"Great service and amazing food. I order from here almost every week."</p>
+                <h5>- Mike Johnson</h5>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

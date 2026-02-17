@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1>Checkout</h1>
+            <p style="color: var(--gray-600);">Complete your order details</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl); max-width: 1000px; margin: 0 auto;">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="mb-4">Delivery Information</h3>
+                    <form id="checkout-form" action="{{ url_for('customer.checkout') }}" method="post" novalidate>
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="name" id="name" value="{{ form_data.get('name', '') }}" required>
+                            <div class="error-message" id="name-error" style="color: #ff4757; font-size: 0.85rem; margin-top: 0.25rem; display: none;"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" name="email" id="email" value="{{ form_data.get('email', '') }}" required>
+                            <div class="error-message" id="email-error" style="color: #ff4757; font-size: 0.85rem; margin-top: 0.25rem; display: none;"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" name="phone" id="phone" value="{{ form_data.get('phone', '') }}" required pattern="[0-9]{10,11}">
+                            <div class="error-message" id="phone-error" style="color: #ff4757; font-size: 0.85rem; margin-top: 0.25rem; display: none;"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Delivery Address</label>
+                            <div style="position: relative;">
+                                <textarea class="form-control" name="address" id="address-field" rows="3" required placeholder="Type address or click search button" style="padding-right: 60px;">{{ form_data.get('address', '') }}</textarea>
+                                <button type="button" id="search-btn" style="position: absolute; top: 8px; right: 8px; background: var(--primary); color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; z-index: 10;">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                            <div class="error-message" id="address-error" style="color: #ff4757; font-size: 0.85rem; margin-top: 0.25rem; {% if error_message %}display: block;{% else %}display: none;{% endif %}">
+                                {% if error_message %}{{ error_message }}{% endif %}
+                            </div>
+                            <div id="map" style="height: 200px; border-radius: var(--radius-md); margin-top: var(--space-sm); border: 2px solid var(--gray-300);"></div>
+                        </div>
+                        
+                        <h4 class="mb-3" style="margin-top: var(--space-xl);">Payment Method</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                            <label class="payment-option" style="display: flex; align-items: center; padding: var(--space-md); border: 2px solid var(--gray-300); border-radius: var(--radius-md); cursor: pointer; transition: var(--transition);">
+                                <input type="radio" name="paymentMethod" value="card" id="card" style="margin-right: var(--space-sm);">
+                                <div>
+                                    <i class="fas fa-credit-card" style="color: var(--primary); margin-right: var(--space-sm);"></i>
+                                    <strong>Credit Card</strong>
+                                </div>
+                            </label>
+                            <label class="payment-option" style="display: flex; align-items: center; padding: var(--space-md); border: 2px solid var(--gray-300); border-radius: var(--radius-md); cursor: pointer; transition: var(--transition);">
+                                <input type="radio" name="paymentMethod" value="cod" id="cod" checked style="margin-right: var(--space-sm);">
+                                <div>
+                                    <i class="fas fa-money-bill-wave" style="color: var(--success); margin-right: var(--space-sm);"></i>
+                                    <strong>Cash on Delivery</strong>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div id="card-element" style="display:none; padding: var(--space-md); border: 2px solid rgba(255,255,255,0.2); border-radius: var(--radius-md); margin-top: var(--space-md); background: rgba(0,0,0,0.3); color: white;"></div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: var(--space-xl);">
+                            <i class="fas fa-check"></i> Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.5rem; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);">
+                <h3 style="color: white; font-size: 1.5rem; margin-bottom: 1.5rem; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 1rem;">
+                    <i class="fas fa-receipt" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                    Order Summary
+                </h3>
+                
+                <!-- Cart Items -->
+                <div style="margin-bottom: 1rem;">
+                    {% for item_id, quantity in session.get('cart', {}).items() %}
+                    <div style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <h5 style="color: white; margin: 0 0 0.2rem 0; font-size: 1rem;">Item #{{ item_id }}</h5>
+                        <p style="color: var(--text-muted); margin: 0; font-size: 0.85rem;">Quantity: {{ quantity }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pricing Breakdown -->
+                <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                        <span style="color: white; font-weight: 600; font-size: 1.1rem;">Total Amount</span>
+                        <span style="color: var(--primary); font-weight: 700; font-size: 1.3rem;">{{ "%.0f"|format(total_price or 0) }} PKR</span>
+                    </div>
+                </div>
+                
+                <!-- Edit Cart Button -->
+                <a href="{{ url_for('customer.cart') }}" style="display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 0.8rem; background: rgba(255, 255, 255, 0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; border: 1px solid rgba(255, 255, 255, 0.2); margin-bottom: 1rem;">
+                    <i class="fas fa-edit" style="margin-right: 0.5rem;"></i> Edit Cart
+                </a>
+                
+                <!-- Security Badge -->
+                <div style="text-align: center; padding: 1rem; background: rgba(0, 210, 211, 0.1); border-radius: 8px; border: 1px solid rgba(0, 210, 211, 0.2);">
+                    <p style="color: var(--accent); margin: 0; font-size: 0.9rem; font-weight: 500;">
+                        <i class="fas fa-shield-alt" style="margin-right: 0.5rem;"></i>
+                        Secure Checkout Protected
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+
+<script>
+// Map
+var map = L.map('map').setView([51.505, -0.09], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+var marker;
+
+// Reverse geocoding function
+function reverseGeocode(lat, lng) {
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+        .then(response => response.json())
+        .then(data => {
+            document.querySelector('[name="address"]').value = data.display_name;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.querySelector('[name="address"]').value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        });
+}
+
+// Map click event
+map.on('click', function(e) {
+    if (marker) map.removeLayer(marker);
+    marker = L.marker(e.latlng).addTo(map);
+    reverseGeocode(e.latlng.lat, e.latlng.lng);
+});
+
+// Search function
+function searchAddress() {
+    const query = document.getElementById('address-field').value.trim();
+    if (query) {
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.length > 0) {
+                    const result = data[0];
+                    const lat = parseFloat(result.lat);
+                    const lng = parseFloat(result.lon);
+                    
+                    map.setView([lat, lng], 15);
+                    if (marker) map.removeLayer(marker);
+                    marker = L.marker([lat, lng]).addTo(map);
+                    document.getElementById('address-field').value = result.display_name;
+                }
+            })
+            .catch(error => console.error('Search error:', error));
+    }
+}
+
+// Address search functionality
+document.getElementById('address-field').addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        searchAddress();
+    }
+});
+
+
+
+// Stripe
+const stripe = Stripe('{{ stripe_publishable_key }}');
+const elements = stripe.elements();
+const cardElement = elements.create('card', {
+    style: {
+        base: {
+            color: '#ffffff',
+            fontFamily: 'Inter, sans-serif',
+            fontSmoothing: 'antialiased',
+            fontSize: '16px',
+            '::placeholder': {
+                color: '#a4b0be'
+            }
+        },
+        invalid: {
+            color: '#ff4757',
+            iconColor: '#ff4757'
+        }
+    }
+});
+cardElement.mount('#card-element');
+
+// Payment method styling
+document.querySelectorAll('.payment-option').forEach(option => {
+    option.addEventListener('click', function() {
+        document.querySelectorAll('.payment-option').forEach(opt => {
+            opt.style.borderColor = 'var(--gray-300)';
+            opt.style.background = 'var(--white)';
+        });
+        this.style.borderColor = 'var(--primary)';
+        this.style.background = 'rgba(255, 107, 53, 0.05)';
+    });
+});
+
+// Get user location
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        map.setView([lat, lng], 13);
+    });
+}
+
+// Search button functionality (moved here to ensure DOM is ready)
+document.getElementById('search-btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    searchAddress();
+});
+
+// Toggle payment
+document.getElementById('card').onchange = () => {
+    document.getElementById('card-element').style.display = 'block';
+};
+document.getElementById('cod').onchange = () => {
+    document.getElementById('card-element').style.display = 'none';
+};
+
+// Form validation
+function validateForm() {
+    let isValid = true;
+    
+    // Clear previous errors
+    document.querySelectorAll('.error-message').forEach(el => {
+        el.style.display = 'none';
+        el.textContent = '';
+    });
+    
+    // Validate name
+    const name = document.getElementById('name').value.trim();
+    if (!name) {
+        document.getElementById('name-error').textContent = 'Please enter your full name';
+        document.getElementById('name-error').style.display = 'block';
+        isValid = false;
+    }
+    
+    // Validate email
+    const email = document.getElementById('email').value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) {
+        document.getElementById('email-error').textContent = 'Please enter your email address';
+        document.getElementById('email-error').style.display = 'block';
+        isValid = false;
+    } else if (!emailRegex.test(email)) {
+        document.getElementById('email-error').textContent = 'Please enter a valid email address';
+        document.getElementById('email-error').style.display = 'block';
+        isValid = false;
+    }
+    
+    // Validate phone
+    const phone = document.getElementById('phone').value.trim();
+    const phoneRegex = /^[0-9]{10,11}$/;
+    if (!phone) {
+        document.getElementById('phone-error').textContent = 'Please enter your phone number';
+        document.getElementById('phone-error').style.display = 'block';
+        isValid = false;
+    } else if (!phoneRegex.test(phone)) {
+        document.getElementById('phone-error').textContent = 'Please enter a valid 10-11 digit phone number';
+        document.getElementById('phone-error').style.display = 'block';
+        isValid = false;
+    }
+    
+    // Validate address
+    const address = document.getElementById('address-field').value.trim();
+    if (!address) {
+        document.getElementById('address-error').textContent = 'Please enter your delivery address';
+        document.getElementById('address-error').style.display = 'block';
+        isValid = false;
+    } else if (address.length < 10) {
+        document.getElementById('address-error').textContent = 'Please enter a complete address';
+        document.getElementById('address-error').style.display = 'block';
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+// Form submit
+document.getElementById('checkout-form').onsubmit = async function(e) {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+        return false;
+    }
+    
+    if (document.getElementById('card').checked) {
+        const {token} = await stripe.createToken(cardElement);
+        if (token) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'stripeToken';
+            input.value = token.id;
+            this.appendChild(input);
+            this.submit();
+        }
+    } else {
+        this.submit();
+    }
+};
+</script>
+
+<style>
+@media (max-width: 768px) {
+    div[style*="grid-template-columns: 2fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+{% endblock %}

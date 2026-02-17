@@ -1,0 +1,115 @@
+{% extends "base_admin.html" %}
+
+{% block page_title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{{ url_for('admin.menu_list') }}" style="display: inline-flex; align-items: center; color: var(--text-muted); text-decoration: none; margin-bottom: 1rem; transition: color 0.3s;">
+        <i class="fas fa-arrow-left" style="margin-right: 0.5rem;"></i> Back to Menu
+    </a>
+    <h2 style="color: white; margin: 0.5rem 0 0 0; font-size: 2rem;">{{ item.name }}</h2>
+</div>
+
+<!-- Item Info Card -->
+<div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div>
+            <h3 style="color: white; margin: 0 0 1rem 0; font-size: 1.2rem;">Item Details</h3>
+            <div style="margin-bottom: 1rem;">
+                <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.3rem;">Name</label>
+                <p style="color: white; margin: 0; font-size: 1.1rem; font-weight: 500;">{{ item.name }}</p>
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.3rem;">Description</label>
+                <p style="color: white; margin: 0;">{{ item.description or 'No description' }}</p>
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.3rem;">Category</label>
+                <span style="background: rgba(255, 71, 87, 0.2); color: var(--primary); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.9rem; font-weight: 500;">{{ item.category }}</span>
+            </div>
+        </div>
+        <div>
+            <div style="margin-bottom: 1rem;">
+                <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.3rem;">Price</label>
+                <p style="color: white; margin: 0; font-size: 1.5rem; font-weight: 600;">${{ "%.2f"|format(item.price) }}</p>
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.3rem;">Status</label>
+                {% if item.is_available %}
+                <span style="background: rgba(46, 213, 115, 0.2); color: var(--success); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; font-weight: 600;">
+                    <i class="fas fa-check-circle" style="margin-right: 0.3rem;"></i>Available
+                </span>
+                {% else %}
+                <span style="background: rgba(255, 107, 107, 0.2); color: #ff6b6b; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; font-weight: 600;">
+                    <i class="fas fa-times-circle" style="margin-right: 0.3rem;"></i>Unavailable
+                </span>
+                {% endif %}
+            </div>
+            <div style="margin-top: 2rem;">
+                <a href="{{ url_for('admin.menu_edit', id=item.id) }}" style="display: inline-flex; align-items: center; padding: 0.8rem 1.5rem; background: rgba(0, 210, 211, 0.1); color: var(--accent); text-decoration: none; border-radius: 8px; margin-right: 0.5rem; transition: all 0.3s ease;">
+                    <i class="fas fa-edit" style="margin-right: 0.5rem;"></i> Edit Item
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Images Section -->
+<div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="color: white; margin: 0; font-size: 1.2rem;">Item Images</h3>
+        <button onclick="document.getElementById('imageUpload').click()" style="display: inline-flex; align-items: center; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+            <i class="fas fa-upload" style="margin-right: 0.5rem;"></i> Upload Images
+        </button>
+    </div>
+
+    <!-- Upload Form (Hidden) -->
+    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        <input type="file" name="images" id="imageUpload" multiple accept="image/*" style="display: none;" onchange="document.getElementById('uploadForm').submit()">
+    </form>
+
+    <!-- Images Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem;">
+        {% if item.image_url %}
+        <div style="position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+            <img src="{{ url_for('static', filename='uploads/' + item.image_url) }}" alt="{{ item.name }}" style="width: 100%; height: 200px; object-fit: cover;">
+            <div style="position: absolute; top: 0.5rem; right: 0.5rem; background: rgba(0,0,0,0.7); padding: 0.3rem 0.6rem; border-radius: 6px; color: white; font-size: 0.8rem;">
+                Main
+            </div>
+        </div>
+        {% endif %}
+
+        {% for image in item.images %}
+        <div style="position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+            <img src="{{ url_for('static', filename='uploads/' + image.image_url) }}" alt="{{ item.name }}" style="width: 100%; height: 200px; object-fit: cover;">
+            <a href="{{ url_for('admin.delete_image', id=image.id) }}" onclick="return confirm('Delete this image?')" style="position: absolute; top: 0.5rem; right: 0.5rem; background: rgba(255, 107, 107, 0.9); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.3s;">
+                <i class="fas fa-trash"></i>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not item.image_url and item.images.count() == 0 %}
+    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+        <i class="fas fa-images" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+        <p>No images uploaded yet. Click "Upload Images" to add photos.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4) !important;
+}
+
+a[href*="menu_edit"]:hover {
+    background: rgba(0, 210, 211, 0.2) !important;
+}
+
+a[href*="delete_image"]:hover {
+    background: rgba(255, 107, 107, 1) !important;
+    transform: scale(1.1);
+}
+</style>
+{% endblock %}

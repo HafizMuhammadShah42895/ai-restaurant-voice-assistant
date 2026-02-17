@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<section class="section bg-light">
+    <div class="container">
+        <h1 class="mb-5 text-center">Checkout</h1>
+
+        <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <!-- Checkout Form -->
+            <div class="bg-white p-4" style="border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+                <h3 class="mb-4">Shipping Information</h3>
+                <form action="{{ url_for('customer.checkout') }}" method="POST" id="checkout-form">
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required
+                                value="{{ current_user.name if current_user.is_authenticated else '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required
+                                value="{{ current_user.email if current_user.is_authenticated else '' }}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" required
+                            value="{{ current_user.phone if current_user.is_authenticated else '' }}">
+                    </div>
+
+                    <!-- Map Section -->
+                    <div class="form-group">
+                        <label class="form-label">Select Delivery Location</label>
+                        <div id="map"
+                            style="height: 300px; border-radius: var(--radius-sm); margin-bottom: 1rem; z-index: 1;">
+                        </div>
+                        <small class="text-muted">Click on the map to set your delivery location.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address" class="form-label">Delivery Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="3"
+                            required>{{ current_user.address if current_user.is_authenticated else '' }}</textarea>
+                    </div>
+
+                    <h3 class="mb-4 mt-5">Payment Method</h3>
+                    <div class="form-group mb-4">
+                        <div class="d-flex" style="gap: 1rem;">
+                            <label class="d-flex align-center p-3 border rounded"
+                                style="cursor: pointer; flex: 1; border: 1px solid #333; background: #252525;">
+                                <input type="radio" name="paymentMethod" value="cod" checked
+                                    style="margin-right: 0.5rem;">
+                                <span><i class="fas fa-money-bill-wave me-2"></i> Cash on Delivery</span>
+                            </label>
+                            <label class="d-flex align-center p-3 border rounded"
+                                style="cursor: pointer; flex: 1; border: 1px solid #333; background: #252525;">
+                                <input type="radio" name="paymentMethod" value="card" style="margin-right: 0.5rem;">
+                                <span><i class="fab fa-stripe me-2"></i> Credit Card (Stripe)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Stripe Element Container -->
+                    <div id="stripe-element-container" style="display: none;" class="mb-4">
+                        <div id="card-element" class="form-control p-3">
+                            <!-- A Stripe Element will be inserted here. -->
+                        </div>
+                        <div id="card-errors" role="alert" class="text-danger mt-2"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1rem;">Place
+                        Order</button>
+                </form>
+            </div>
+
+            <!-- Order Summary -->
+            <div>
+                <div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.5rem; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); position: sticky; top: 100px;">
+                    <h3 style="color: white; font-size: 1.5rem; margin-bottom: 1.5rem; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 1rem;">
+                        <i class="fas fa-receipt" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                        Order Summary
+                    </h3>
+                    
+                    <!-- Cart Items -->
+                    <div style="margin-bottom: 1.5rem;">
+                        {% for item_id, quantity in session.get('cart', {}).items() %}
+                        {% set item = get_menu_item(item_id) %}
+                        {% if item %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                            <div style="flex: 1;">
+                                <h5 style="color: white; margin: 0 0 0.3rem 0; font-size: 1rem;">{{ item.name }}</h5>
+                                <p style="color: var(--text-muted); margin: 0; font-size: 0.85rem;">Qty: {{ quantity }} × ${{ "%.2f"|format(item.price) }}</p>
+                            </div>
+                            <div style="color: var(--accent); font-weight: 600; font-size: 1rem;">
+                                ${{ "%.2f"|format(item.price * quantity) }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pricing Breakdown -->
+                    <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--text-muted);">Subtotal</span>
+                            <span style="color: white;">${{ "%.2f"|format(total_price - 2.99) }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--text-muted);">Delivery Fee</span>
+                            <span style="color: white;">$2.99</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-top: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                            <span style="color: white; font-weight: 600; font-size: 1.1rem;">Total Amount</span>
+                            <span style="color: var(--primary); font-weight: 700; font-size: 1.3rem;">${{ "%.2f"|format(total_price) }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Security Badge -->
+                    <div style="text-align: center; padding: 1rem; background: rgba(0, 210, 211, 0.1); border-radius: 8px; border: 1px solid rgba(0, 210, 211, 0.2);">
+                        <p style="color: var(--accent); margin: 0; font-size: 0.9rem; font-weight: 500;">
+                            <i class="fas fa-shield-alt" style="margin-right: 0.5rem;"></i>
+                            Secure Checkout Protected
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stripe JS -->
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    // Initialize Map
+    document.addEventListener('DOMContentLoaded', function () {
+        var map = L.map('map').setView([51.505, -0.09], 13); // Default to London, should be user's location or restaurant location
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        var marker;
+
+        map.on('click', function (e) {
+            if (marker) {
+                map.removeLayer(marker);
+            }
+            marker = L.marker(e.latlng).addTo(map);
+
+            // Reverse Geocoding (Optional - using Nominatim for demo)
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${e.latlng.lat}&lon=${e.latlng.lng}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('address').value = data.display_name;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('address').value = `Lat: ${e.latlng.lat}, Lng: ${e.latlng.lng}`;
+                });
+        });
+
+        // Try to get user's location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (position) {
+                var lat = position.coords.latitude;
+                var lng = position.coords.longitude;
+                map.setView([lat, lng], 13);
+            });
+        }
+    });
+
+    const stripePublicKey = "{{ stripe_publishable_key }}";
+    const clientSecret = "{{ client_secret }}";
+
+    if (stripePublicKey) {
+        const stripe = Stripe(stripePublicKey);
+        const elements = stripe.elements();
+        const card = elements.create('card', {
+            style: {
+                base: {
+                    color: '#ffffff',
+                    fontFamily: '"Inter", sans-serif',
+                    fontSmoothing: 'antialiased',
+                    fontSize: '16px',
+                    '::placeholder': {
+                        color: '#aab7c4'
+                    }
+                },
+                invalid: {
+                    color: '#fa755a',
+                    iconColor: '#fa755a'
+                }
+            }
+        });
+
+        const paymentRadios = document.querySelectorAll('input[name="paymentMethod"]');
+        const stripeContainer = document.getElementById('stripe-element-container');
+        const form = document.getElementById('checkout-form');
+
+        paymentRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'card') {
+                    stripeContainer.style.display = 'block';
+                    card.mount('#card-element');
+                } else {
+                    stripeContainer.style.display = 'none';
+                    card.unmount();
+                }
+            });
+        });
+
+        form.addEventListener('submit', async (event) => {
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+            if (paymentMethod === 'card') {
+                event.preventDefault();
+
+                const { setupIntent, error } = await stripe.confirmCardPayment(clientSecret, {
+                    payment_method: {
+                        card: card,
+                        billing_details: {
+                            name: document.getElementById('name').value,
+                            email: document.getElementById('email').value
+                        }
+                    }
+                });
+
+                if (error) {
+                    const errorElement = document.getElementById('card-errors');
+                    errorElement.textContent = error.message;
+                } else {
+                    form.submit();
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

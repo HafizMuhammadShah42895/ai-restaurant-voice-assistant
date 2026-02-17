@@ -1,0 +1,181 @@
+{% extends "base_admin.html" %}
+
+{% block page_title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h2 style="color: white; margin: 0; font-size: 2rem;">Order #{{ order.id }}</h2>
+        <p style="color: var(--text-muted); margin: 0.5rem 0 0 0;">Placed on {{ order.created_at.strftime('%B %d, %Y at
+            %I:%M %p') }}</p>
+    </div>
+    <a href="{{ url_for('admin.order_list') }}"
+        style="display: inline-flex; align-items: center; padding: 0.8rem 1.5rem; background: transparent; color: white; text-decoration: none; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease;">
+        <i class="fas fa-arrow-left" style="margin-right: 0.5rem;"></i> Back to Orders
+    </a>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <!-- Order Items -->
+    <div
+        style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2rem;">
+        <h3 style="color: white; margin-bottom: 1.5rem; display: flex; align-items: center;">
+            <i class="fas fa-receipt" style="color: var(--primary); margin-right: 0.5rem;"></i>
+            Order Items
+        </h3>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255, 255, 255, 0.1);">
+                        <th
+                            style="text-align: left; padding: 1rem 0.5rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">
+                            Item</th>
+                        <th
+                            style="text-align: right; padding: 1rem 0.5rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">
+                            Price</th>
+                        <th
+                            style="text-align: center; padding: 1rem 0.5rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">
+                            Qty</th>
+                        <th
+                            style="text-align: right; padding: 1rem 0.5rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">
+                            Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <td style="padding: 1rem 0.5rem; color: white; font-weight: 500;">{{ item.menu_item.name }}</td>
+                        <td style="text-align: right; padding: 1rem 0.5rem; color: white;">${{
+                            "%.2f"|format(item.price_at_time) }}</td>
+                        <td style="text-align: center; padding: 1rem 0.5rem; color: white;">{{ item.quantity }}</td>
+                        <td style="text-align: right; padding: 1rem 0.5rem; color: white; font-weight: 500;">${{
+                            "%.2f"|format(item.price_at_time * item.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="border-top: 2px solid rgba(255, 255, 255, 0.1);">
+                        <td colspan="3"
+                            style="text-align: right; padding: 1.5rem 0.5rem; font-weight: 600; color: white; font-size: 1.1rem;">
+                            Total Amount:</td>
+                        <td
+                            style="text-align: right; padding: 1.5rem 0.5rem; font-weight: 700; color: var(--primary); font-size: 1.3rem;">
+                            ${{ "%.2f"|format(order.total_price) }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sidebar Info -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Customer Details -->
+        <div
+            style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.5rem;">
+            <h4 style="color: white; margin-bottom: 1rem; display: flex; align-items: center;">
+                <i class="fas fa-user" style="color: var(--accent); margin-right: 0.5rem;"></i>
+                Customer Details
+            </h4>
+            <div style="font-size: 0.95rem; line-height: 1.6;">
+                <p style="margin-bottom: 0.8rem; color: var(--text-muted);"><strong style="color: white;">Name:</strong>
+                    {{ order.name }}</p>
+                <p style="margin-bottom: 0.8rem; color: var(--text-muted);"><strong
+                        style="color: white;">Email:</strong> {{ order.email }}</p>
+                <p style="margin-bottom: 0.8rem; color: var(--text-muted);"><strong
+                        style="color: white;">Phone:</strong> {{ order.phone }}</p>
+                <p style="margin: 0; color: var(--text-muted);"><strong style="color: white;">Address:</strong> {{
+                    order.address }}</p>
+            </div>
+        </div>
+
+        <!-- Payment Status -->
+        <div
+            style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.5rem;">
+            <h4 style="color: white; margin-bottom: 1rem; display: flex; align-items: center;">
+                <i class="fas fa-credit-card" style="color: var(--success); margin-right: 0.5rem;"></i>
+                Payment Status
+            </h4>
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <span style="color: var(--text-muted);">Method:</span>
+                    <span style="color: white; font-weight: 600;">{{ order.payment_method }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-muted);">Status:</span>
+                    <span
+                        style="padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; {% if order.payment_status == 'Paid' %}background: rgba(46, 213, 115, 0.2); color: var(--success);{% else %}background: rgba(255, 107, 107, 0.2); color: #ff6b6b;{% endif %}">
+                        {% if order.payment_status == 'Paid' %}
+                        <i class="fas fa-check-circle" style="margin-right: 0.3rem;"></i>Paid
+                        {% else %}
+                        <i class="fas fa-clock" style="margin-right: 0.3rem;"></i>{{ order.payment_status }}
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            {% if order.payment_status == 'Pending' %}
+            <a href="{{ url_for('admin.update_payment_status', id=order.id, status='Paid') }}"
+                style="display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 0.8rem; background: linear-gradient(135deg, var(--success), #2ed573); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; margin-bottom: 1rem;">
+                <i class="fas fa-check" style="margin-right: 0.5rem;"></i> Mark as Paid
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Order Status -->
+        <div
+            style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.5rem;">
+            <h4 style="color: white; margin-bottom: 1rem; display: flex; align-items: center;">
+                <i class="fas fa-truck" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                Order Status
+            </h4>
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-muted);">Current Status:</span>
+                    <span
+                        style="padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; {% if order.status == 'Placed' %}background: rgba(255, 165, 2, 0.2); color: var(--warning);{% elif order.status == 'Preparing' %}background: rgba(0, 210, 211, 0.2); color: var(--accent);{% elif order.status == 'Out for Delivery' %}background: rgba(255, 71, 87, 0.2); color: var(--primary);{% elif order.status == 'Delivered' %}background: rgba(46, 213, 115, 0.2); color: var(--success);{% else %}background: rgba(255, 107, 107, 0.2); color: #ff6b6b;{% endif %}">
+                        {{ order.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                {% if order.status != 'Cancelled' and order.status != 'Delivered' %}
+                {% if order.status == 'Placed' %}
+                <a href="{{ url_for('admin.update_order_status', id=order.id, status='Preparing') }}"
+                    style="display: inline-flex; align-items: center; justify-content: center; padding: 0.8rem; background: rgba(0, 210, 211, 0.1); color: var(--accent); text-decoration: none; border-radius: 8px; font-weight: 600; border: 1px solid rgba(0, 210, 211, 0.2); transition: all 0.3s ease;">
+                    <i class="fas fa-fire" style="margin-right: 0.5rem;"></i> Mark as Preparing
+                </a>
+                {% elif order.status == 'Preparing' %}
+                <a href="{{ url_for('admin.update_order_status', id=order.id, status='Out for Delivery') }}"
+                    style="display: inline-flex; align-items: center; justify-content: center; padding: 0.8rem; background: rgba(255, 71, 87, 0.1); color: var(--primary); text-decoration: none; border-radius: 8px; font-weight: 600; border: 1px solid rgba(255, 71, 87, 0.2); transition: all 0.3s ease;">
+                    <i class="fas fa-shipping-fast" style="margin-right: 0.5rem;"></i> Out for Delivery
+                </a>
+                {% elif order.status == 'Out for Delivery' %}
+                <a href="{{ url_for('admin.update_order_status', id=order.id, status='Delivered') }}"
+                    style="display: inline-flex; align-items: center; justify-content: center; padding: 0.8rem; background: rgba(46, 213, 115, 0.1); color: var(--success); text-decoration: none; border-radius: 8px; font-weight: 600; border: 1px solid rgba(46, 213, 115, 0.2); transition: all 0.3s ease;">
+                    <i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i> Mark as Delivered
+                </a>
+                {% endif %}
+                <a href="{{ url_for('admin.update_order_status', id=order.id, status='Cancelled') }}"
+                    style="display: inline-flex; align-items: center; justify-content: center; padding: 0.8rem; background: rgba(255, 107, 107, 0.1); color: #ff6b6b; text-decoration: none; border-radius: 8px; font-weight: 600; border: 1px solid rgba(255, 107, 107, 0.2); transition: all 0.3s ease;"
+                    onclick="return confirm('Are you sure you want to cancel this order?')">
+                    <i class="fas fa-times" style="margin-right: 0.5rem;"></i> Cancel Order
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    a:hover {
+        transform: translateY(-2px) !important;
+    }
+
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: 2fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}

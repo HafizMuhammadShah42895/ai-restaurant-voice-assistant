@@ -1,0 +1,96 @@
+{% extends "base_customer.html" %}
+
+{% block content %}
+<section class="section bg-light">
+    <div class="container">
+        <h1 class="mb-5 text-center">Your Cart</h1>
+
+        {% if items %}
+        <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <!-- Cart Items -->
+            <div class="bg-white p-4" style="border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #eee;">
+                            <th style="text-align: left; padding: 1rem;">Item</th>
+                            <th style="text-align: center; padding: 1rem;">Price</th>
+                            <th style="text-align: center; padding: 1rem;">Quantity</th>
+                            <th style="text-align: right; padding: 1rem;">Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item_data in items %}
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+                                {% if item_data.item.image_url %}
+                                <img src="{{ url_for('static', filename='uploads/' + item_data.item.image_url) }}"
+                                    alt="{{ item_data.item.name }}"
+                                    style="width: 60px; height: 60px; object-fit: cover; border-radius: var(--radius-sm);">
+                                {% else %}
+                                <div
+                                    style="width: 60px; height: 60px; background: #eee; border-radius: var(--radius-sm);">
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h5 style="margin: 0;">{{ item_data.item.name }}</h5>
+                                    <small class="text-muted">{{ item_data.item.category }}</small>
+                                </div>
+                            </td>
+                            <td style="text-align: center; padding: 1rem;">${{ item_data.item.price }}</td>
+                            <td style="text-align: center; padding: 1rem;">
+                                <div class="d-flex align-center justify-center" style="gap: 0.5rem;">
+                                    <a href="{{ url_for('customer.update_cart', item_id=item_data.item.id, action='decrease') }}"
+                                        class="btn btn-outline" style="padding: 0.2rem 0.6rem; font-size: 0.8rem;">-</a>
+                                    <span>{{ item_data.quantity }}</span>
+                                    <a href="{{ url_for('customer.update_cart', item_id=item_data.item.id, action='increase') }}"
+                                        class="btn btn-outline" style="padding: 0.2rem 0.6rem; font-size: 0.8rem;">+</a>
+                                </div>
+                            </td>
+                            <td style="text-align: right; padding: 1rem; font-weight: 600;">${{ item_data.total }}</td>
+                            <td style="text-align: center; padding: 1rem;">
+                                <a href="{{ url_for('customer.update_cart', item_id=item_data.item.id, action='remove') }}"
+                                    class="text-danger" title="Remove"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Summary -->
+            <div>
+                <div class="bg-white p-4"
+                    style="border-radius: var(--radius-md); box-shadow: var(--shadow-sm); position: sticky; top: 100px;">
+                    <h3 class="mb-4">Order Summary</h3>
+                    <div class="d-flex justify-between mb-2">
+                        <span>Subtotal</span>
+                        <span>${{ total }}</span>
+                    </div>
+                    <div class="d-flex justify-between mb-4">
+                        <span>Delivery Fee</span>
+                        <span>$0.00</span>
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 1rem;">
+                    <div class="d-flex justify-between mb-4">
+                        <span class="h4">Total</span>
+                        <span class="h4" style="color: var(--primary-color);">${{ total }}</span>
+                    </div>
+                    <a href="{{ url_for('customer.checkout') }}" class="btn btn-primary"
+                        style="width: 100%; text-align: center;">Proceed to Checkout</a>
+                    <a href="{{ url_for('customer.menu') }}" class="btn btn-outline mt-3"
+                        style="width: 100%; text-align: center;">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart" style="font-size: 4rem; color: #ddd; margin-bottom: 1rem;"></i>
+            <h3>Your cart is empty</h3>
+            <p class="text-muted mb-4">Looks like you haven't added any delicious food yet.</p>
+            <a href="{{ url_for('customer.menu') }}" class="btn btn-primary">Browse Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

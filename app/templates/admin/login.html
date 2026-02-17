@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+</head>
+
+<body style="background: linear-gradient(135deg, var(--bg-body) 0%, #1a1a1a 100%); display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Inter', sans-serif;">
+    <div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 3rem; width: 100%; max-width: 450px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); position: relative; overflow: hidden;">
+        
+        <!-- Background Pattern -->
+        <div style="position: absolute; top: -50%; right: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255, 71, 87, 0.05) 0%, transparent 70%); pointer-events: none;"></div>
+        
+        <div style="position: relative; z-index: 2;">
+            <!-- Header -->
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <div style="background: linear-gradient(135deg, var(--primary), var(--accent)); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; box-shadow: 0 8px 25px rgba(255, 71, 87, 0.3);">
+                    <i class="fas fa-crown" style="font-size: 2rem; color: white;"></i>
+                </div>
+                <h2 style="color: white; margin: 0 0 0.5rem 0; font-size: 2rem; font-family: 'Playfair Display', serif;">Admin Panel</h2>
+                <p style="color: var(--text-muted); margin: 0; font-size: 1rem;">Sign in to manage your restaurant</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            {% for message in messages %}
+            <div style="background: rgba(0, 210, 211, 0.1); border: 1px solid var(--accent); color: var(--accent); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;">
+                <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>{{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+            <form action="" method="post" novalidate>
+                {{ form.hidden_tag() }}
+                
+                <!-- Username Field -->
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; color: white; font-weight: 600; margin-bottom: 0.8rem; font-size: 0.95rem;">
+                        <i class="fas fa-user" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                        {{ form.username.label.text }}
+                    </label>
+                    {{ form.username(style="width: 100%; padding: 1rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 8px; font-size: 1rem; transition: all 0.3s ease;", placeholder="Enter your username") }}
+                    {% for error in form.username.errors %}
+                    <span style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: block;"><i class="fas fa-exclamation-circle"></i> {{ error }}</span>
+                    {% endfor %}
+                </div>
+                
+                <!-- Password Field -->
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; color: white; font-weight: 600; margin-bottom: 0.8rem; font-size: 0.95rem;">
+                        <i class="fas fa-lock" style="color: var(--accent); margin-right: 0.5rem;"></i>
+                        {{ form.password.label.text }}
+                    </label>
+                    {{ form.password(style="width: 100%; padding: 1rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 8px; font-size: 1rem; transition: all 0.3s ease;", placeholder="Enter your password") }}
+                    {% for error in form.password.errors %}
+                    <span style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: block;"><i class="fas fa-exclamation-circle"></i> {{ error }}</span>
+                    {% endfor %}
+                </div>
+                
+                <!-- Submit Button -->
+                {{ form.submit(style="width: 100%; padding: 1rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);") }}
+            </form>
+
+
+        </div>
+    </div>
+
+    <style>
+    input:focus {
+        outline: none !important;
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.2) !important;
+    }
+    
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4) !important;
+    }
+    
+    a:hover {
+        color: var(--primary-dark) !important;
+    }
+    </style>
+</body>
+
+</html>

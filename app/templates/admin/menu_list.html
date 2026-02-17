@@ -1,0 +1,129 @@
+{% extends "base_admin.html" %}
+
+{% block page_title %}Menu Management{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h2 style="color: white; margin: 0; font-size: 2rem;">Menu Management</h2>
+        <p style="color: var(--text-muted); margin: 0.5rem 0 0 0;">Manage your restaurant's delicious offerings</p>
+    </div>
+    <a href="{{ url_for('admin.menu_add') }}" style="display: inline-flex; align-items: center; padding: 1rem 2rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; text-decoration: none; border-radius: 10px; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);">
+        <i class="fas fa-plus" style="margin-right: 0.5rem;"></i> Add New Item
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div style="background: linear-gradient(135deg, var(--primary), #ff6b81); padding: 1.5rem; border-radius: 12px; text-align: center;">
+        <i class="fas fa-utensils" style="font-size: 2rem; color: white; margin-bottom: 0.5rem;"></i>
+        <h3 style="color: white; margin: 0; font-size: 1.8rem;">{{ items|length }}</h3>
+        <p style="color: rgba(255,255,255,0.8); margin: 0; font-size: 0.9rem;">Total Items</p>
+    </div>
+    <div style="background: linear-gradient(135deg, var(--success), #2ed573); padding: 1.5rem; border-radius: 12px; text-align: center;">
+        <i class="fas fa-check-circle" style="font-size: 2rem; color: white; margin-bottom: 0.5rem;"></i>
+        <h3 style="color: white; margin: 0; font-size: 1.8rem;">{{ items|selectattr('is_available')|list|length }}</h3>
+        <p style="color: rgba(255,255,255,0.8); margin: 0; font-size: 0.9rem;">Available</p>
+    </div>
+    <div style="background: linear-gradient(135deg, var(--accent), #00d2d3); padding: 1.5rem; border-radius: 12px; text-align: center;">
+        <i class="fas fa-tags" style="font-size: 2rem; color: white; margin-bottom: 0.5rem;"></i>
+        <h3 style="color: white; margin: 0; font-size: 1.8rem;">{{ items|map(attribute='category')|unique|list|length }}</h3>
+        <p style="color: rgba(255,255,255,0.8); margin: 0; font-size: 0.9rem;">Categories</p>
+    </div>
+</div>
+
+<div style="background: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.5rem; overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid rgba(255, 255, 255, 0.1);">
+                <th style="text-align: left; padding: 1rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">Image</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">Name</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">Category</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">Price</th>
+                <th style="text-align: center; padding: 1rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">Status</th>
+                <th style="text-align: right; padding: 1rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background 0.2s ease;">
+                <td style="padding: 1rem;">
+                    <a href="{{ url_for('admin.menu_detail', id=item.id) }}" style="display: block;">
+                        {% if item.image_url %}
+                        <img src="{{ url_for('static', filename='uploads/' + item.image_url) }}" alt="{{ item.name }}"
+                            style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+                        {% else %}
+                        <div style="width: 60px; height: 60px; background: rgba(255, 255, 255, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.8rem;">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        {% endif %}
+                    </a>
+                </td>
+                <td style="padding: 1rem; font-weight: 500; color: white; font-size: 1rem;">
+                    <a href="{{ url_for('admin.menu_detail', id=item.id) }}" style="color: white; text-decoration: none; transition: color 0.3s;">
+                        {{ item.name }}
+                    </a>
+                </td>
+                <td style="padding: 1rem;">
+                    <span style="background: rgba(255, 71, 87, 0.2); color: var(--primary); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500;">{{ item.category }}</span>
+                </td>
+                <td style="padding: 1rem; color: white; font-weight: 600; font-size: 1rem;">${{ "%.2f"|format(item.price) }}</td>
+                <td style="text-align: center; padding: 1rem;">
+                    {% if item.is_available %}
+                    <span style="background: rgba(46, 213, 115, 0.2); color: var(--success); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                        <i class="fas fa-check-circle" style="margin-right: 0.3rem;"></i>Available
+                    </span>
+                    {% else %}
+                    <span style="background: rgba(255, 107, 107, 0.2); color: #ff6b6b; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                        <i class="fas fa-times-circle" style="margin-right: 0.3rem;"></i>Unavailable
+                    </span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right; padding: 1rem;">
+                    <a href="{{ url_for('admin.menu_edit', id=item.id) }}" style="display: inline-flex; align-items: center; padding: 0.5rem 1rem; background: rgba(0, 210, 211, 0.1); color: var(--accent); text-decoration: none; border-radius: 6px; margin-right: 0.5rem; transition: all 0.3s ease;">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{{ url_for('admin.menu_delete', id=item.id) }}" style="display: inline-flex; align-items: center; padding: 0.5rem 1rem; background: rgba(255, 107, 107, 0.1); color: #ff6b6b; text-decoration: none; border-radius: 6px; transition: all 0.3s ease;" onclick="return confirm('Are you sure you want to delete this item?')">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if not items %}
+    <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+        <i class="fas fa-utensils" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+        <h3 style="color: white; margin-bottom: 1rem;">No Menu Items Yet</h3>
+        <p style="margin-bottom: 2rem;">Start building your menu by adding your first delicious item!</p>
+        <a href="{{ url_for('admin.menu_add') }}" style="display: inline-flex; align-items: center; padding: 1rem 2rem; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">
+            <i class="fas fa-plus" style="margin-right: 0.5rem;"></i> Add Your First Item
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+tr:hover {
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+
+a[href*="menu_detail"]:hover {
+    color: var(--primary) !important;
+}
+
+a[href*="menu_add"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4) !important;
+}
+
+a[href*="menu_edit"]:hover {
+    background: rgba(0, 210, 211, 0.2) !important;
+}
+
+a[href*="menu_delete"]:hover {
+    background: rgba(255, 107, 107, 0.2) !important;
+}
+</style>
+{% endblock %}
